@@ -1,0 +1,3 @@
+2|Amrutha|food packet|1|andhra pradesh|8328644806|Medium|Pending|2026-12-17 10:26:52
+3|Amrutha|food packet|1|andhra pradesh|8328644806|Medium|Pending|2026-12-17 16:27:29
+4|Amrutha|d|1|andhra pradesh|8328644806|Medium|Pending|2026-12-17 17:08:50

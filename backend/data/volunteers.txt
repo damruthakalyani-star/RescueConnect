@@ -1,0 +1,2 @@
+1|sita|9876543219|medical|andhra pradesh|1
+2|radha|9876543214|medical|andhra pradesh|1

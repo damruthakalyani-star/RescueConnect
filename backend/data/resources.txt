@@ -1,0 +1,3 @@
+3|water bottle|Water|90|Andhra pradesh
+4|food|Food|200|Andhra pradesh
+5|water bottle|Medicine|3|tumkur

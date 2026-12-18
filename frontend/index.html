@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RescueConnect – Disaster Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="brand">
+                    <span class="brand-icon">🛡️</span>
+                    <div>
+                        <h1>RescueConnect</h1>
+                        <small>Disaster Management</small>
+                    </div>
+                </div>
+                <button class="sidebar-close" id="sidebarClose" aria-label="Close menu">✕</button>
+            </div>
+
+            <nav class="nav-menu">
+                <button class="nav-item active" data-page="dashboard">
+                    <span class="nav-icon">📊</span>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-item" data-page="resources">
+                    <span class="nav-icon">📦</span>
+                    <span>Resource Management</span>
+                </button>
+                <button class="nav-item" data-page="requests">
+                    <span class="nav-icon">🚨</span>
+                    <span>Emergency Requests</span>
+                </button>
+                <button class="nav-item" data-page="volunteers">
+                    <span class="nav-icon">🤝</span>
+                    <span>Volunteer Management</span>
+                </button>
+                <button class="nav-item" data-page="history">
+                    <span class="nav-icon">🕒</span>
+                    <span>Activity History</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="server-status" id="serverStatus">
+                    <span class="status-dot"></span>
+                    <span id="serverStatusText">Connecting to C Backend...</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-wrapper">
+            <header class="topbar">
+                <button class="menu-toggle" id="menuToggle" aria-label="Open menu">☰</button>
+                <h2 id="pageTitle">Dashboard</h2>
+                <div class="topbar-actions">
+                    <button class="btn btn-outline" id="refreshBtn">↻ Refresh</button>
+                </div>
+            </header>
+
+            <main class="content">
+                <div id="toast" class="toast hidden"></div>
+
+                <!-- 1. DASHBOARD -->
+                <section id="page-dashboard" class="page active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Total Resources</div>
+                            <div class="stat-value" id="statResources">0</div>
+                            <div class="stat-sub text-green">Singly Linked List</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Total Requests</div>
+                            <div class="stat-value" id="statTotalRequests">0</div>
+                            <div class="stat-sub">Priority Queue</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Pending Requests</div>
+                            <div class="stat-value text-orange" id="statPending">0</div>
+                            <div class="stat-sub">Awaiting Dispatch</div>
+                        </div>
+                        <div class="stat-card card-critical">
+                            <div class="stat-label">Critical Requests</div>
+                            <div class="stat-value text-red" id="statCritical">0</div>
+                            <div class="stat-sub">Immediate Attention</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Available Volunteers</div>
+                            <div class="stat-value text-green" id="statVolunteers">0</div>
+                            <div class="stat-sub">Circular Linked List</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Completed Requests</div>
+                            <div class="stat-value text-green" id="statCompleted">0</div>
+                            <div class="stat-sub">Resolved</div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Recent Emergency Requests</h3>
+                            </div>
+                            <div class="table-responsive">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Person</th>
+                                            <th>Resource</th>
+                                            <th>Priority</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="dashRequestsBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Recent Activities</h3>
+                            </div>
+                            <ul class="activity-list" id="dashActivitiesList"></ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. RESOURCE MANAGEMENT (Singly Linked List) -->
+                <section id="page-resources" class="page">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 id="resFormTitle">Add New Resource</h3>
+                        </div>
+                        <form id="resourceForm" class="form-grid">
+                            <input type="hidden" id="resEditId">
+                            <div class="form-group">
+                                <label for="resName">Resource Name</label>
+                                <input type="text" id="resName" placeholder="e.g., Bottled Water" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="resCategory">Category</label>
+                                <select id="resCategory" required>
+                                    <option value="Food">Food</option>
+                                    <option value="Water">Water</option>
+                                    <option value="Medicine">Medicine</option>
+                                    <option value="Clothing">Clothing</option>
+                                    <option value="Shelter">Shelter</option>
+                                    <option value="Rescue Equipment">Rescue Equipment</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="resQuantity">Quantity</label>
+                                <input type="number" id="resQuantity" min="0" placeholder="e.g., 100" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="resLocation">Location</label>
+                                <input type="text" id="resLocation" placeholder="e.g., Central Warehouse" required>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary" id="resSubmitBtn">Add Resource</button>
+                                <button type="button" class="btn btn-outline hidden" id="resCancelBtn">Cancel Edit</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header toolbar">
+                            <h3>Resource Inventory (Singly Linked List)</h3>
+                            <div class="search-box">
+                                <input type="text" id="resSearch" placeholder="Search by name, category, location...">
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Category</th>
+                                        <th>Quantity</th>
+                                        <th>Location</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="resourcesBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. EMERGENCY REQUESTS (Priority Queue) -->
+                <section id="page-requests" class="page">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Submit Emergency Request</h3>
+                        </div>
+                        <form id="requestForm" class="form-grid">
+                            <div class="form-group">
+                                <label for="reqPerson">Person's Name</label>
+                                <input type="text" id="reqPerson" placeholder="e.g., Rahul Sharma" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="reqResource">Required Resource</label>
+                                <input type="text" id="reqResource" placeholder="e.g., First Aid Kit" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="reqQuantity">Quantity</label>
+                                <input type="number" id="reqQuantity" min="1" value="1" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="reqLocation">Location</label>
+                                <input type="text" id="reqLocation" placeholder="e.g., Sector 4" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="reqContact">Contact Number</label>
+                                <input type="text" id="reqContact" placeholder="e.g., 9876543210" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="reqPriority">Priority</label>
+                                <select id="reqPriority" required>
+                                    <option value="Critical">Critical</option>
+                                    <option value="High">High</option>
+                                    <option value="Medium" selected>Medium</option>
+                                    <option value="Low">Low</option>
+                                </select>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">Submit Request</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header toolbar">
+                            <h3>Emergency Queue (Priority Queue)</h3>
+                            <div class="toolbar-right">
+                                <button class="btn btn-danger" id="processNextBtn">⚡ Process Next Request</button>
+                                <div class="search-box">
+                                    <input type="text" id="reqSearch" placeholder="Search requests...">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Person</th>
+                                        <th>Resource</th>
+                                        <th>Qty</th>
+                                        <th>Location</th>
+                                        <th>Contact</th>
+                                        <th>Priority</th>
+                                        <th>Status</th>
+                                        <th>Date & Time</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="requestsBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. VOLUNTEER MANAGEMENT (Circular Linked List) -->
+                <section id="page-volunteers" class="page">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 id="volFormTitle">Register Volunteer</h3>
+                        </div>
+                        <form id="volunteerForm" class="form-grid">
+                            <input type="hidden" id="volEditId">
+                            <div class="form-group">
+                                <label for="volId">Volunteer ID (Optional)</label>
+                                <input type="number" id="volId" min="1" placeholder="Auto or e.g., 101">
+                            </div>
+                            <div class="form-group">
+                                <label for="volName">Full Name</label>
+                                <input type="text" id="volName" placeholder="e.g., Priya Nair" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="volPhone">Phone Number</label>
+                                <input type="text" id="volPhone" placeholder="e.g., 9876501234" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="volSkills">Skills</label>
+                                <input type="text" id="volSkills" placeholder="e.g., Medical, Rescue" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="volLocation">Location</label>
+                                <input type="text" id="volLocation" placeholder="e.g., North Zone" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="volAvailable">Availability</label>
+                                <select id="volAvailable">
+                                    <option value="1">Available</option>
+                                    <option value="0">Unavailable</option>
+                                </select>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary" id="volSubmitBtn">Add Volunteer</button>
+                                <button type="button" class="btn btn-outline hidden" id="volCancelBtn">Cancel Edit</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div id="assignedBanner" class="assigned-banner hidden"></div>
+
+                    <div class="card">
+                        <div class="card-header toolbar">
+                            <h3>Volunteer Roster (Circular Linked List)</h3>
+                            <div class="toolbar-right">
+                                <button class="btn btn-success" id="assignVolBtn">🔄 Assign Next Volunteer (Round-Robin)</button>
+                                <div class="search-box">
+                                    <input type="text" id="volSearch" placeholder="Search volunteers...">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Phone</th>
+                                        <th>Skills</th>
+                                        <th>Location</th>
+                                        <th>Availability</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="volunteersBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. ACTIVITY HISTORY (Doubly Linked List) -->
+                <section id="page-history" class="page">
+                    <div class="card">
+                        <div class="card-header toolbar">
+                            <h3>Activity History (Doubly Linked List)</h3>
+                            <div class="toolbar-right">
+                                <button class="btn btn-outline active-sort" id="sortNewestBtn">Newest First</button>
+                                <button class="btn btn-outline" id="sortOldestBtn">Oldest First</button>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Activity ID</th>
+                                        <th>Module</th>
+                                        <th>Description</th>
+                                        <th>Date & Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="historyBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
